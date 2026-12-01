@@ -505,12 +505,15 @@ namespace WildeHumanMod.UI
                 {
                     string tagId = emp.Tags[i];
                     if (string.IsNullOrEmpty(tagId)) continue;
-                    string tagName = WildeClientOperationsService.GetTagDisplayName(tagId);
+                    // 过夜状态由子 Mod StampWall 注入带剩余天数与清理提示的专属印章，此处跳过避免重复渲染无时间印章
+                    if (tagId.StartsWith("pimp_after_", StringComparison.OrdinalIgnoreCase)) continue;
                     bool isFlaw = false;
                     if (ModEntry.DispatchRegistry != null && ModEntry.DispatchRegistry.TryGetTagDefinition(tagId, out var td) && td != null)
                     {
+                        if (string.Equals(td.Category, "aftercare", StringComparison.OrdinalIgnoreCase)) continue;
                         isFlaw = !td.CanBeLiked && td.CanBeDisliked;
                     }
+                    string tagName = WildeClientOperationsService.GetTagDisplayName(tagId);
                     stamps.Add(new DossierStampEntry
                     {
                         Text = tagName,
