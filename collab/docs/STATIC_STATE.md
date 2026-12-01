@@ -16,6 +16,7 @@
 | WildeClientOperationsService | ActiveBuyerOrders、ActiveRecruitOffers、ActiveQuoteOverrides、BarterContractCandidates、_pendingAcceptedBarterContainer、_pendingAcceptedBarterCandidate、LegacyBridgeTagDisplayNames | 交易与候选会话；读档、新档 ClearSessionCaches，另有离场、成交及清桌清理 | 客户、物品、员工与台面归属检查 |
 | WildeClientOperationsService | _lastReturnInjectDay、_lastNormalInjectDay、_lastRenewalInjectDay、QueuedReturnEmployeeIds | 按日注入和待归还队列；读档、新档 ClearSessionCaches，归还周期另清队列 | 游戏日和员工 ID 去重 |
 | WildeClientOperationsService | _useL1TemplateForNextBuyer | 签发下一张订单期间；调用结束 finally 恢复旧值 | 仅常规 L1 入口临时开启 |
+| WildeClientOperationsService | CustomReturnDialogueResolver | 跨 Mod 注册回归台词委托；子 Mod OnEnable 注册、OnDisable 置空 | 异常隔离回退默认台词 |
 | WildeCompanionVisualService | _companionActive、_sec1Used、_sec2Used、_origSec1Sprite、_origSec2Sprite、_origSec1Id、_origSec2Id、_holdLeaveUntilRealtime | 客户伴随立绘会话；清逮捕状态、读档、新档 ClearAndRestoreSecSlots | 活动标记与对象、时间检查 |
 | WildeDailyBriefing | Entries、_totalCreditsDelta、_totalReputationDelta、_inNightlyPipeline | BeginNightlyReport 初始化，FlushToNightLog 结清 | 管线标记区分日间日志和夜间汇总 |
 | WildeNativeTradePatches | _harmony、_gunReqRowMethod | Install 注册；Uninstall 按 Owner 卸载并清 _harmony，_gunReqRowMethod 由下次 Install 覆盖 | 防重复安装、反射目标存在检查 |

@@ -17,6 +17,11 @@ namespace WildeHumanMod.Operations
     {
         #region 3. 原生队首归还（单人<=3 / 集体>3，防重复交接 + 多槽位物品放回）
 
+        /// <summary>
+        /// 可选子 Mod 回归对白接管委托（返回 null 或空串则回退 L1 默认对白；参数：归还员工列表、是否集体、阵营短码、待结算小费总额）。
+        /// </summary>
+        public static Func<List<EmployeeContainerData>, bool, string, int, string> CustomReturnDialogueResolver { get; set; }
+
         public static StoreClient CreateReturnClient(List<string> empIds, bool isCollective)
         {
             var save = WildeSaveRepository.Current;
@@ -72,14 +77,6 @@ namespace WildeHumanMod.Operations
                 ? empObjects[0].LastDeploymentFaction
                 : "FACTION_LOWER_LEVEL";
             string returnFactionCode = GetFactionShortCode(returnFaction);
-            string returnPrefix = isCollective
-                ? $"wilde_line_return_batch_{returnFactionCode}"
-                : $"wilde_line_return_solo_{returnFactionCode}";
-            int returnVariantCount = isCollective ? 2 : 3;
-            object returnArg = isCollective
-                ? (object)empIds.Count
-                : (names.Count > 0 ? names[0] : speaker);
-            string returnText = WildeText.Pick(returnPrefix, returnVariantCount, returnArg);
 
             int totalPendingTip = 0;
             for (int i = 0; i < empObjects.Count; i++)
@@ -89,14 +86,38 @@ namespace WildeHumanMod.Operations
                     totalPendingTip += empObjects[i].PendingReturnTip;
                 }
             }
-            if (totalPendingTip > 0)
+
+            string returnText = null;
+            try
             {
-                string tipKey = $"wilde_line_return_tip_{returnFactionCode}";
-                if (!WildeText.HasKey(tipKey)) tipKey = "wilde_line_return_tip_ll";
-                string tipLine = WildeText.Get(tipKey, totalPendingTip);
-                if (!string.IsNullOrEmpty(tipLine))
+                returnText = CustomReturnDialogueResolver?.Invoke(empObjects, isCollective, returnFactionCode, totalPendingTip);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[{ModEntry.ModDisplayName}] CustomReturnDialogueResolver 异常，回退 L1 默认回归台词: {ex.Message}");
+                returnText = null;
+            }
+
+            if (string.IsNullOrEmpty(returnText))
+            {
+                string returnPrefix = isCollective
+                    ? $"wilde_line_return_batch_{returnFactionCode}"
+                    : $"wilde_line_return_solo_{returnFactionCode}";
+                int returnVariantCount = isCollective ? 2 : 3;
+                object returnArg = isCollective
+                    ? (object)empIds.Count
+                    : (names.Count > 0 ? names[0] : speaker);
+                returnText = WildeText.Pick(returnPrefix, returnVariantCount, returnArg);
+
+                if (totalPendingTip > 0)
                 {
-                    returnText = $"{returnText}|{tipLine}";
+                    string tipKey = $"wilde_line_return_tip_{returnFactionCode}";
+                    if (!WildeText.HasKey(tipKey)) tipKey = "wilde_line_return_tip_ll";
+                    string tipLine = WildeText.Get(tipKey, totalPendingTip);
+                    if (!string.IsNullOrEmpty(tipLine))
+                    {
+                        returnText = $"{returnText}|{tipLine}";
+                    }
                 }
             }
 
