@@ -306,6 +306,8 @@ namespace WildeHumanMod
         {
             WildeStarterAndSanyeService.OnGenerateCustomerVeryEarly(manager);
             WildeClientOperationsService.OnGenerateCustomerVeryEarly_Returns(manager);
+            // 续约访客排在“回来报道”之后、普通顾客之前；VeryLate 处仍保留调用，靠当日守卫去重
+            WildeClientOperationsService.OnGenerateCustomerVeryLate_Renewals(manager);
         }
 
         private void HandleGenerateCustomerNormal(StoreClientManager manager)

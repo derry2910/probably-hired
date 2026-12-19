@@ -148,7 +148,7 @@ namespace WildeHumanMod.Operations
                         WildeEmployeeGrowthService.RecordMatch(res.MatchedDimensionIds, t);
                         float bonus = GetEffectiveTagLikedBonus(t);
                         mult += bonus;
-                        notes.Add(WildeText.Get("wilde_quote_like", t, bonus));
+                        notes.Add(WildeText.Get("wilde_quote_like", WildeClientOperationsService.GetTagDisplayName(t), bonus));
                     }
                 }
             }
@@ -160,7 +160,7 @@ namespace WildeHumanMod.Operations
                     {
                         float penalty = GetEffectiveTagDislikedPenalty(t);
                         mult += penalty;
-                        notes.Add(WildeText.Get("wilde_quote_dislike", t, penalty));
+                        notes.Add(WildeText.Get("wilde_quote_dislike", WildeClientOperationsService.GetTagDisplayName(t), penalty));
                     }
                 }
             }

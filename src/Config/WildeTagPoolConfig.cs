@@ -139,6 +139,57 @@ namespace WildeHumanMod.Config
             return trimmed;
         }
 
+        // 内置名字兜底：配置/本地化缺名时不要让简报、档案直接显示 tech_handy 这类原始 id
+        private static readonly Dictionary<string, string> BuiltinTagNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "strong", "体格健壮" }, { "enduring", "吃苦耐劳" }, { "presentable", "仪态得体" },
+            { "polite", "礼貌周到" }, { "efficient", "高效干练" }, { "tidy", "细致整洁" },
+            { "tech_handy", "懂点机械" }, { "discreet", "口风严实" }, { "gentle", "温和耐心" },
+            { "punctual", "守时守信" }, { "talkative", "话多嘴碎" }, { "clumsy", "毛手毛脚" },
+            { "sluggish", "拖沓磨蹭" }, { "unpunctual", "不守时间" }, { "loudmouth", "大嘴巴" },
+            { "impatient", "性子急躁" }, { "technophobe", "机器盲" }, { "picky", "挑三拣四" }
+        };
+
+        private static readonly Dictionary<string, string> BuiltinDimensionNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "appearance", "外貌" }, { "physique", "体格" }, { "eloquence", "口才" },
+            { "dexterity", "灵巧" }, { "presentability", "仪态" }
+        };
+
+        private static readonly Dictionary<string, string> BuiltinTierNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "appearance/plain", "普通" }, { "appearance/medium", "中等" }, { "appearance/good", "不错" }, { "appearance/fine", "出众" },
+            { "physique/weak", "孱弱" }, { "physique/medium", "中等" }, { "physique/strong", "强壮" }, { "physique/brawny", "魁梧" },
+            { "eloquence/clumsy", "笨嘴" }, { "eloquence/medium", "中等" }, { "eloquence/eloquent", "健谈" }, { "eloquence/silver", "巧舌" },
+            { "dexterity/clumsy", "笨拙" }, { "dexterity/medium", "中等" }, { "dexterity/deft", "灵巧" }, { "dexterity/master", "精通" },
+            { "presentability/rough", "粗陋" }, { "presentability/medium", "中等" }, { "presentability/graceful", "优雅" }, { "presentability/refined", "高雅" }
+        };
+
+        /// <summary>维度档位标签（wilde_dim_&lt;维度&gt;_&lt;档位&gt;）与内置气质标签的中文名兜底。</summary>
+        internal static string ResolveBuiltinTagName(string tagId)
+        {
+            if (string.IsNullOrWhiteSpace(tagId)) return string.Empty;
+            if (BuiltinTagNames.TryGetValue(tagId, out var name)) return name;
+            const string dimPrefix = "wilde_dim_";
+            if (!tagId.StartsWith(dimPrefix, StringComparison.OrdinalIgnoreCase)) return string.Empty;
+
+            string rest = tagId.Substring(dimPrefix.Length);
+            foreach (var pair in BuiltinDimensionNames)
+            {
+                string tierPrefix = pair.Key + "_";
+                if (!rest.StartsWith(tierPrefix, StringComparison.OrdinalIgnoreCase)) continue;
+
+                string tier = rest.Substring(tierPrefix.Length);
+                string dimKey = dimPrefix + pair.Key;
+                string dimName = WildeText.HasKey(dimKey) ? WildeText.Get(dimKey) : pair.Value;
+                string tierKey = "wilde_tier_dim_" + pair.Key + "_" + tier;
+                string tierName = WildeText.HasKey(tierKey) ? WildeText.Get(tierKey) : null;
+                if (string.IsNullOrWhiteSpace(tierName)) BuiltinTierNames.TryGetValue(pair.Key + "/" + tier, out tierName);
+                return string.IsNullOrWhiteSpace(tierName) ? dimName : dimName + "·" + tierName;
+            }
+            return string.Empty;
+        }
+
         public static string ResolveDisplayName(DispatchTagDefinition def)
         {
             if (def == null) return string.Empty;
@@ -152,6 +203,12 @@ namespace WildeHumanMod.Config
                 {
                     return localized;
                 }
+            }
+            if (string.IsNullOrWhiteSpace(def.DisplayName) ||
+                string.Equals(def.DisplayName, def.TagId, StringComparison.OrdinalIgnoreCase))
+            {
+                string builtin = ResolveBuiltinTagName(def.TagId);
+                if (!string.IsNullOrWhiteSpace(builtin)) return builtin;
             }
             return !string.IsNullOrWhiteSpace(def.DisplayName) ? def.DisplayName : def.TagId;
         }

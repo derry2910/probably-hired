@@ -256,7 +256,8 @@ namespace WildeHumanMod.Operations
             {
                 return legacyName;
             }
-            return canonical;
+            string builtinName = WildeTagPoolConfig.ResolveBuiltinTagName(canonical);
+            return !string.IsNullOrEmpty(builtinName) ? builtinName : canonical;
         }
 
         public static bool TryGetBuyerOrder(StoreClient client, out DeploymentBuyerOrder order)
@@ -491,7 +492,9 @@ namespace WildeHumanMod.Operations
             QueueExtensionVisitors(manager, extRecruit, extSolicit, extBuyers);
             for (int i = 0; i < l1Buyers; i++)
             {
-                QueueUnique(CreateNativeDeploymentBuyerClient(), "wilde_buyer");
+                // 灯牌处于招募模式（且没有招揽灯牌）时，名额里出的应当是候选而不是外派买家
+                if (!l1Solicit && l1Recruit) QueueUnique(CreateRecruitCandidateClient(), "wilde_recruit");
+                else QueueUnique(CreateNativeDeploymentBuyerClient(), "wilde_buyer");
             }
 
             // 2. 同行商人（职业补给 + 灰字回收）：解锁人脉 1 后每周一（day % 7 == 1）固定来访一次
